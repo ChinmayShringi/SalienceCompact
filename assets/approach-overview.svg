@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Approach overview</title>
+  <desc id="desc">Diagram showing the project's two optimization layers: agent runtime on top and hierarchical memory-backed serving below.</desc>
+  <defs>
+    <style>
+      .bg { fill: #f7f4ee; }
+      .panel { fill: #fffdf8; stroke: #2b241c; stroke-width: 3; rx: 24; ry: 24; }
+      .boxA { fill: #dcefe6; stroke: #2b241c; stroke-width: 3; rx: 18; ry: 18; }
+      .boxB { fill: #f1dfcf; stroke: #2b241c; stroke-width: 3; rx: 18; ry: 18; }
+      .boxC { fill: #e4e1f4; stroke: #2b241c; stroke-width: 3; rx: 18; ry: 18; }
+      .boxD { fill: #f7efbd; stroke: #2b241c; stroke-width: 3; rx: 18; ry: 18; }
+      .arrow { stroke: #2b241c; stroke-width: 4; fill: none; marker-end: url(#arrowhead); }
+      .title { font: 700 38px Helvetica, Arial, sans-serif; fill: #1e1812; }
+      .subtitle { font: 700 28px Helvetica, Arial, sans-serif; fill: #1e1812; }
+      .label { font: 700 24px Helvetica, Arial, sans-serif; fill: #1e1812; }
+      .body { font: 500 20px Helvetica, Arial, sans-serif; fill: #2f271f; }
+      .small { font: 600 18px Helvetica, Arial, sans-serif; fill: #4a4037; }
+    </style>
+    <marker id="arrowhead" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 z" fill="#2b241c" />
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1200" height="720" />
+
+  <text class="title" x="60" y="70">Inference-Time Compute: Two-Sided Optimization</text>
+  <text class="small" x="60" y="110">Optimize the serving memory hierarchy and the agent runtime at the same time.</text>
+
+  <rect class="panel" x="50" y="145" width="1100" height="520" />
+
+  <text class="subtitle" x="90" y="195">1. Agent Runtime</text>
+  <rect class="boxA" x="90" y="225" width="250" height="110" />
+  <text class="label" x="125" y="270">Router</text>
+  <text class="body" x="125" y="300">easy vs hard requests</text>
+
+  <rect class="boxA" x="385" y="225" width="250" height="110" />
+  <text class="label" x="450" y="270">Planner</text>
+  <text class="body" x="435" y="300">parallel subtasks</text>
+
+  <rect class="boxA" x="680" y="225" width="250" height="110" />
+  <text class="label" x="730" y="270">Artifact Cache</text>
+  <text class="body" x="723" y="300">plans, tools, context</text>
+
+  <line class="arrow" x1="340" y1="280" x2="385" y2="280" />
+  <line class="arrow" x1="635" y1="280" x2="680" y2="280" />
+
+  <text class="subtitle" x="90" y="405">2. Model Serving + Memory Hierarchy</text>
+
+  <rect class="boxB" x="90" y="435" width="180" height="150" />
+  <text class="label" x="140" y="485">SRAM</text>
+  <text class="body" x="120" y="520">hottest active</text>
+  <text class="body" x="125" y="548">decode state</text>
+
+  <rect class="boxB" x="305" y="435" width="180" height="150" />
+  <text class="label" x="360" y="485">HBM</text>
+  <text class="body" x="332" y="520">active KV and</text>
+  <text class="body" x="338" y="548">model execution</text>
+
+  <rect class="boxC" x="520" y="435" width="220" height="150" />
+  <text class="label" x="585" y="485">DRAM</text>
+  <text class="body" x="562" y="520">warm spill tier</text>
+  <text class="body" x="553" y="548">cheap KV misses</text>
+
+  <rect class="boxD" x="775" y="435" width="285" height="150" />
+  <text class="label" x="815" y="485">RDMA-Attached Flash</text>
+  <text class="body" x="840" y="520">cold capacity tier</text>
+  <text class="body" x="820" y="548">for bigger models</text>
+
+  <line class="arrow" x1="270" y1="510" x2="305" y2="510" />
+  <line class="arrow" x1="485" y1="510" x2="520" y2="510" />
+  <line class="arrow" x1="740" y1="510" x2="775" y2="510" />
+
+  <line class="arrow" x1="805" y1="335" x2="805" y2="405" />
+  <text class="small" x="835" y="380">reuse cached artifacts to reduce</text>
+  <text class="small" x="835" y="404">context growth and serving churn</text>
+
+  <text class="subtitle" x="90" y="640">Target outcomes: lower KV miss penalty, better P95 latency, more tasks solved per dollar</text>
+</svg>

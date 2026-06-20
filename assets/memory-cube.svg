@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="760" viewBox="0 0 1000 760" role="img" aria-labelledby="title desc">
+  <title id="title">Memory hierarchy cube</title>
+  <desc id="desc">A conceptual cube with SRAM, HBM, and DDRX as axes, placing Etched, Prime Intellect, Cognition, Anthropic, and Mercor into cubelets.</desc>
+  <defs>
+    <style>
+      .bg { fill: #fbfaf6; }
+      .face-back { fill: #f3e5c8; stroke: #2c241b; stroke-width: 3; }
+      .face-front { fill: #d9efe6; stroke: #2c241b; stroke-width: 3; }
+      .face-side { fill: #ead7d1; stroke: #2c241b; stroke-width: 3; }
+      .grid { stroke: #2c241b; stroke-width: 2; fill: none; }
+      .guide { stroke: #6c655c; stroke-width: 2; stroke-dasharray: 8 8; fill: none; }
+      .axis { font: 700 30px Helvetica, Arial, sans-serif; fill: #201a14; }
+      .label { font: 700 24px Helvetica, Arial, sans-serif; fill: #1c1712; }
+      .small { font: 600 18px Helvetica, Arial, sans-serif; fill: #1c1712; }
+      .legend { font: 600 19px Helvetica, Arial, sans-serif; fill: #2a241d; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1000" height="760" />
+
+  <polygon class="face-back" points="420,120 700,120 700,400 420,400" />
+  <polygon class="face-side" points="460,240 700,120 700,400 460,520" />
+  <polygon class="face-front" points="180,240 460,240 460,520 180,520" />
+
+  <path class="grid" d="M560 120 L560 400 M420 260 L700 260" />
+  <path class="grid" d="M320 240 L320 520 M180 380 L460 380" />
+  <path class="grid" d="M320 240 L560 120 M460 380 L700 260 M320 380 L560 260 M180 380 L420 260 M320 520 L560 400" />
+
+  <path class="guide" d="M150 550 L460 550" />
+  <path class="guide" d="M140 540 L140 210" />
+  <path class="guide" d="M735 410 L845 355" />
+
+  <text class="axis" x="230" y="600">SRAM</text>
+  <text class="axis" x="70" y="395" transform="rotate(-90 70 395)">HBM</text>
+  <text class="axis" x="855" y="350">DDRX</text>
+
+  <text class="small" x="175" y="585">low</text>
+  <text class="small" x="430" y="585">high</text>
+  <text class="small" x="85" y="520">low</text>
+  <text class="small" x="85" y="235">high</text>
+  <text class="small" x="730" y="435">low</text>
+  <text class="small" x="860" y="350">high</text>
+
+  <text class="label" x="352" y="322">Etched</text>
+
+  <text class="label" x="208" y="442">Cognition</text>
+  <text class="label" x="208" y="472">Anthropic</text>
+  <text class="label" x="208" y="502">Mercor</text>
+
+  <text class="label" x="452" y="438">Prime</text>
+  <text class="label" x="448" y="468">Intellect</text>
+
+  <text class="legend" x="760" y="520">Placement key</text>
+  <text class="legend" x="760" y="555">Etched: high SRAM + high HBM</text>
+  <text class="legend" x="760" y="585">Prime Intellect: higher DDRX orientation</text>
+  <text class="legend" x="760" y="615">Cognition / Anthropic / Mercor:</text>
+  <text class="legend" x="760" y="645">lower direct memory-stack emphasis</text>
+</svg>
