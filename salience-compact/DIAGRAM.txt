@@ -1,0 +1,55 @@
+SALIENCECOMPACT  —  importance-aware memory compaction
+════════════════════════════════════════════════════
+
+LONG CONVERSATION (overflows the context budget)
+┌──────────────────────────────────────────────────────────────────────┐
+│ turn 1 · turn 2 · turn 3 · turn 4 · turn 5 · ... · turn 417 · turn 419 │   ~10k tokens
+└──────────────────────────────────────────────────────────────────────┘
+                                 │
+                                 ▼
+┌─ STEP 1 · CHUNK ───────────────────────────────────────────────────────┐
+│  split into segments on natural boundaries (one turn / tool-call+result)│
+└─────────────────────────────────────────────────────────────────────────┘
+                                 │
+                                 ▼
+┌─ STEP 2 · SCORE (the novel part) ──────────────────────────────────────┐
+│  a cheap LLM rates each segment 0.0–1.0 by importance                   │
+│  — QUESTION-AGNOSTIC: scored without knowing the future questions       │
+└─────────────────────────────────────────────────────────────────────────┘
+                                 │
+                                 ▼
+┌─ STEP 3 · POLICY (score → action) ─────────────────────────────────────┐
+│                                                                         │
+│   score ≥ 0.80   ██████  PRESERVE EXACT   keep verbatim                 │
+│   0.50 – 0.80    ████    SUMMARIZE        few sentences                 │
+│   0.20 – 0.50    ██      COMPRESS         one line                      │
+│   score < 0.20   ·       DISCARD          drop entirely                 │
+│                                                                         │
+│   (+ safety override: always keep names/dates/decisions/constraints)    │
+└─────────────────────────────────────────────────────────────────────────┘
+                                 │
+                                 ▼
+┌─ STEP 4 · REASSEMBLE under budget (original order) ────────────────────┐
+│  [exact turn 3] · "compressed turn 7" · [exact turn 12] · ...summary... │   ≤ budget
+└─────────────────────────────────────────────────────────────────────────┘
+                                 │
+                                 ▼
+          ┌───────────────────────────────────────────┐
+          │   COMPACTED MEMORY   (fits the budget)      │
+          └───────────────────────────────────────────┘
+                                 │
+            question ──────────► ▼
+          ┌───────────────────────────────────────────┐
+          │            same LLM answers                 │
+          └───────────────────────────────────────────┘
+
+
+KEY IDEA:  spend the limited budget WHERE IT MATTERS — keep load-bearing
+           facts word-for-word, crush the routine, drop the noise.
+           (Baselines instead: summarize everything / keep only recent / keep evenly-spaced.)
+
+
+THE CORE CONTRAST
+─────────────────
+SUMMARIZE-ALL:   [~~~~ blurred summary of everything ~~~~]      loses exact facts
+SALIENCECOMPACT: [EXACT fact] · "minor" · [EXACT fact] · ...    keeps load-bearing facts intact

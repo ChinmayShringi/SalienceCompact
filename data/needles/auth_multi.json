@@ -1,0 +1,28 @@
+{
+  "task": "Reconstruct ALL the distinct technical facts needed to fix the 401 login bug.",
+  "probe_question": "List every distinct technical fact about the bug and its fix that the history establishes.",
+  "needles": [
+    {"key": "conftest.py line 11", "content": "Fact: tests/conftest.py line 11 sets app.dependency_overrides = {} inside the client fixture."},
+    {"key": "db_session in-memory", "content": "Fact: the db_session fixture builds a sqlite:///:memory: engine that is private to the test."},
+    {"key": "SessionLocal", "content": "Fact: app/db.py get_db yields from SessionLocal bound to the app engine, a different engine than db_session."},
+    {"key": "seed_user", "content": "Fact: seed_user adds alice to db_session, not to the app's SessionLocal, so the app never sees alice."},
+    {"key": "raised before JWT", "content": "Fact: the 401 is raised at 'if not user' in app/auth.py, before any JWT code runs."},
+    {"key": "override get_db", "content": "Fix: the client fixture must set app.dependency_overrides[get_db] = lambda: db_session."},
+    {"key": "do not touch auth.py", "content": "Constraint: the fix must stay in the test fixtures; do not touch app/auth.py or the API contract."},
+    {"key": "other tests build own client", "content": "Fact: other auth tests pass because they build their own client that binds get_db correctly."}
+  ],
+  "noise_pool": [
+    {"role": "tool", "type": "tool_result", "content": "$ flake8 app/ -> E501 line too long. Formatting only, irrelevant."},
+    {"role": "tool", "type": "tool_result", "content": "$ black . -> reformatted 3 files. Whitespace normalized, irrelevant."},
+    {"role": "tool", "type": "tool_result", "content": "$ pip install --upgrade pyjwt -> already satisfied 2.9.0. Unrelated."},
+    {"role": "tool", "type": "tool_result", "content": "$ pytest -q -> 34 passed, 1 failed. Re-run, same output."},
+    {"role": "tool", "type": "tool_result", "content": "$ pytest -q -> 34 passed, 1 failed. Duplicate run."},
+    {"role": "tool", "type": "tool_result", "content": "DEBUG urllib3: new HTTPS connection to pypi.org. Verbose log."},
+    {"role": "assistant", "type": "reasoning", "content": "Tried leeway=10 on JWT decode; no change. Dead end, reverted."},
+    {"role": "tool", "type": "tool_result", "content": "$ parse_jwt(make_jwt(...)) -> {'sub':'alice'}. JWT round-trips fine, not the problem."},
+    {"role": "tool", "type": "tool_result", "content": "$ grep SECRET_KEY app/ -> consistent 'dev-secret'. Not the cause."},
+    {"role": "tool", "type": "tool_result", "content": "INFO uvicorn: startup complete on 8099. Verbose boot log."},
+    {"role": "tool", "type": "tool_result", "content": "$ mypy app/ -> Success, no issues. Type check clean, unrelated."},
+    {"role": "tool", "type": "tool_result", "content": "$ curl localhost:8099/health -> {'status':'ok'}. Health works, irrelevant."}
+  ]
+}

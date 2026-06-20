@@ -1,0 +1,353 @@
+[
+  {
+    "sample_id": "conv-26",
+    "budget": 1000,
+    "category": 1,
+    "question": "What did Caroline research?",
+    "gold": "Adoption agencies",
+    "evidence": [
+      "D2:8"
+    ],
+    "modes": {
+      "naive": {
+        "survival": null,
+        "prediction": "Adoption agencies"
+      },
+      "recency": {
+        "survival": 0.0,
+        "prediction": "Not mentioned."
+      },
+      "uniform": {
+        "survival": 0.0,
+        "prediction": "Not mentioned."
+      },
+      "salience": {
+        "survival": 0.0,
+        "prediction": "Counseling or working in mental health"
+      }
+    }
+  },
+  {
+    "sample_id": "conv-26",
+    "budget": 1000,
+    "category": 1,
+    "question": "What is Caroline's identity?",
+    "gold": "Transgender woman",
+    "evidence": [
+      "D1:5"
+    ],
+    "modes": {
+      "naive": {
+        "survival": null,
+        "prediction": "Not mentioned."
+      },
+      "recency": {
+        "survival": 0.0,
+        "prediction": "Not mentioned."
+      },
+      "uniform": {
+        "survival": 0.0,
+        "prediction": "Not mentioned."
+      },
+      "salience": {
+        "survival": 0.0,
+        "prediction": "Transgender"
+      }
+    }
+  },
+  {
+    "sample_id": "conv-26",
+    "budget": 1000,
+    "category": 1,
+    "question": "What is Caroline's relationship status?",
+    "gold": "Single",
+    "evidence": [
+      "D3:13",
+      "D2:14"
+    ],
+    "modes": {
+      "naive": {
+        "survival": null,
+        "prediction": "Not mentioned."
+      },
+      "recency": {
+        "survival": 0.0,
+        "prediction": "Not mentioned."
+      },
+      "uniform": {
+        "survival": 0.0,
+        "prediction": "Not mentioned."
+      },
+      "salience": {
+        "survival": 0.5,
+        "prediction": "Not mentioned."
+      }
+    }
+  },
+  {
+    "sample_id": "conv-26",
+    "budget": 1000,
+    "category": 1,
+    "question": "Where did Caroline move from 4 years ago?",
+    "gold": "Sweden",
+    "evidence": [
+      "D3:13",
+      "D4:3"
+    ],
+    "modes": {
+      "naive": {
+        "survival": null,
+        "prediction": "Not mentioned."
+      },
+      "recency": {
+        "survival": 0.0,
+        "prediction": "Not mentioned."
+      },
+      "uniform": {
+        "survival": 0.0,
+        "prediction": "Not mentioned."
+      },
+      "salience": {
+        "survival": 0.5,
+        "prediction": "Not mentioned."
+      }
+    }
+  },
+  {
+    "sample_id": "conv-26",
+    "budget": 1000,
+    "category": 1,
+    "question": "What career path has Caroline decided to persue?",
+    "gold": "counseling or mental health for Transgender people",
+    "evidence": [
+      "D4:13",
+      "D1:11"
+    ],
+    "modes": {
+      "naive": {
+        "survival": null,
+        "prediction": "Counseling or working in mental health"
+      },
+      "recency": {
+        "survival": 0.0,
+        "prediction": "Adoption agency work"
+      },
+      "uniform": {
+        "survival": 0.0,
+        "prediction": "Not mentioned."
+      },
+      "salience": {
+        "survival": 1.0,
+        "prediction": "Counseling or working in mental health"
+      }
+    }
+  },
+  {
+    "sample_id": "conv-26",
+    "budget": 1000,
+    "category": 1,
+    "question": "What activities does Melanie partake in?",
+    "gold": "pottery, camping, painting, swimming",
+    "evidence": [
+      "D5:4",
+      "D9:1",
+      "D1:12",
+      "D1:18"
+    ],
+    "modes": {
+      "naive": {
+        "survival": null,
+        "prediction": "Running, reading, playing violin"
+      },
+      "recency": {
+        "survival": 0.0,
+        "prediction": "Camping trips with family, spending quality time together, and enjoying outdoor activities."
+      },
+      "uniform": {
+        "survival": 0.0,
+        "prediction": "Pottery, running, camping, and spending time with family (husband and kids)."
+      },
+      "salience": {
+        "survival": 0.0,
+        "prediction": "Not mentioned."
+      }
+    }
+  },
+  {
+    "sample_id": "conv-26",
+    "budget": 1000,
+    "category": 1,
+    "question": "Where has Melanie camped?",
+    "gold": "beach, mountains, forest",
+    "evidence": [
+      "D6:16",
+      "D4:6",
+      "D8:32"
+    ],
+    "modes": {
+      "naive": {
+        "survival": null,
+        "prediction": "Not mentioned."
+      },
+      "recency": {
+        "survival": 0.0,
+        "prediction": "Camping trip mentioned is on the date D18 (yesterday). Not specified if it was a specific location."
+      },
+      "uniform": {
+        "survival": 0.0,
+        "prediction": "Not mentioned."
+      },
+      "salience": {
+        "survival": 0.0,
+        "prediction": "Not mentioned."
+      }
+    }
+  },
+  {
+    "sample_id": "conv-26",
+    "budget": 1000,
+    "category": 1,
+    "question": "What do Melanie's kids like?",
+    "gold": "dinosaurs, nature",
+    "evidence": [
+      "D6:6",
+      "D4:8"
+    ],
+    "modes": {
+      "naive": {
+        "survival": null,
+        "prediction": "Not mentioned."
+      },
+      "recency": {
+        "survival": 0.0,
+        "prediction": "Camping trips and nature (Not mentioned: specific activities within camping)"
+      },
+      "uniform": {
+        "survival": 0.0,
+        "prediction": "Not mentioned."
+      },
+      "salience": {
+        "survival": 0.0,
+        "prediction": "Not mentioned."
+      }
+    }
+  },
+  {
+    "sample_id": "conv-26",
+    "budget": 1000,
+    "category": 1,
+    "question": "What books has Melanie read?",
+    "gold": "\"Nothing is Impossible\", \"Charlotte's Web\"",
+    "evidence": [
+      "D7:8",
+      "D6:10"
+    ],
+    "modes": {
+      "naive": {
+        "survival": null,
+        "prediction": "Not mentioned."
+      },
+      "recency": {
+        "survival": 0.0,
+        "prediction": "Not mentioned."
+      },
+      "uniform": {
+        "survival": 0.0,
+        "prediction": "Not mentioned."
+      },
+      "salience": {
+        "survival": 0.0,
+        "prediction": "Not mentioned."
+      }
+    }
+  },
+  {
+    "sample_id": "conv-26",
+    "budget": 1000,
+    "category": 1,
+    "question": "What does Melanie do to destress?",
+    "gold": "Running, pottery",
+    "evidence": [
+      "D7:22",
+      "D5:4"
+    ],
+    "modes": {
+      "naive": {
+        "survival": null,
+        "prediction": "Painting, running, reading, or playing the violin"
+      },
+      "recency": {
+        "survival": 0.0,
+        "prediction": "Camping with family"
+      },
+      "uniform": {
+        "survival": 0.0,
+        "prediction": "Not mentioned."
+      },
+      "salience": {
+        "survival": 0.0,
+        "prediction": "Not mentioned."
+      }
+    }
+  },
+  {
+    "sample_id": "conv-26",
+    "budget": 1000,
+    "category": 1,
+    "question": "What LGBTQ+ events has Caroline participated in?",
+    "gold": "Pride parade, school speech, support group",
+    "evidence": [
+      "D5:1",
+      "D8:17",
+      "D3:1",
+      "D1:3"
+    ],
+    "modes": {
+      "naive": {
+        "survival": null,
+        "prediction": "Caroline attended an LGBTQ support group."
+      },
+      "recency": {
+        "survival": 0.0,
+        "prediction": "Not mentioned."
+      },
+      "uniform": {
+        "survival": 0.0,
+        "prediction": "Not mentioned."
+      },
+      "salience": {
+        "survival": 0.0,
+        "prediction": "Caroline participated in an LGBTQ+ counseling workshop, an LGBTQ conference, and an LGBTQ art show."
+      }
+    }
+  },
+  {
+    "sample_id": "conv-26",
+    "budget": 1000,
+    "category": 1,
+    "question": "What events has Caroline participated in to help children?",
+    "gold": "Mentoring program, school speech",
+    "evidence": [
+      "D9:2",
+      "D3:3"
+    ],
+    "modes": {
+      "naive": {
+        "survival": null,
+        "prediction": "Not mentioned."
+      },
+      "recency": {
+        "survival": 0.0,
+        "prediction": "Adoption agency interviews (D19:4)"
+      },
+      "uniform": {
+        "survival": 0.0,
+        "prediction": "Not mentioned."
+      },
+      "salience": {
+        "survival": 0.0,
+        "prediction": "Adoption council meeting, LGBTQ+ art show, adoption advice/assistance group."
+      }
+    }
+  }
+]

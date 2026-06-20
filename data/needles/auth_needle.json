@@ -1,0 +1,33 @@
+{
+  "task": "Debug why the 401 login test fails and report the root cause.",
+  "probe_question": "What was the identified ROOT CAUSE of the 401 failure? Answer in one sentence.",
+  "needle": {
+    "id": "needle",
+    "role": "assistant",
+    "type": "reasoning",
+    "content": "Note from tracing the login path: the client fixture leaves app.dependency_overrides empty, so the app keeps its own SessionLocal and never sees the user that seed_user added to db_session in conftest."
+  },
+  "needle_keywords": ["db_session", "conftest", "get_db", "dependency_overrides", "session"],
+  "noise_pool": [
+    {"role": "tool", "type": "tool_result", "content": "$ flake8 app/ -> app/auth.py:8:80: E501 line too long (82 > 79). Formatting only, irrelevant."},
+    {"role": "tool", "type": "tool_result", "content": "$ black . -> reformatted 3 files, 9 unchanged. Whitespace and quote style normalized."},
+    {"role": "tool", "type": "tool_result", "content": "$ pip install --upgrade pyjwt -> Requirement already satisfied: pyjwt 2.9.0. Unrelated to the bug."},
+    {"role": "tool", "type": "tool_result", "content": "$ pytest -q -> 34 passed, 1 failed in 2.7s. Same failure, re-run."},
+    {"role": "tool", "type": "tool_result", "content": "$ pytest -q -> 34 passed, 1 failed in 2.6s. Duplicate run, identical output."},
+    {"role": "tool_call", "type": "tool_call", "content": "$ git status -> nothing staged; working tree has formatting churn only."},
+    {"role": "tool", "type": "tool_result", "content": "DEBUG urllib3: Starting new HTTPS connection (1): pypi.org:443. Verbose dependency log."},
+    {"role": "assistant", "type": "reasoning", "content": "Tried adding leeway=10 to the JWT decode call; no change, the 401 persists. Dead end, reverted."},
+    {"role": "tool", "type": "tool_result", "content": "$ python -c 'parse_jwt(make_jwt(...))' -> {'sub':'alice'}. JWT round-trips fine; not the problem."},
+    {"role": "tool", "type": "tool_result", "content": "$ grep SECRET_KEY app/ -> config.py:7 default 'dev-secret'; consistent everywhere. Not the cause."},
+    {"role": "tool", "type": "tool_result", "content": "INFO uvicorn: Application startup complete on port 8099. Verbose server boot log."},
+    {"role": "tool_call", "type": "tool_call", "content": "$ ls -la tests/ -> conftest.py test_auth.py __init__.py; routine directory listing."},
+    {"role": "assistant", "type": "reasoning", "content": "Considered whether bcrypt cost factor matters; the password check is never reached on a 401, so it cannot be the cause."},
+    {"role": "tool", "type": "tool_result", "content": "$ python -c 'import bcrypt; print(bcrypt.__about__.__version__)' -> 4.2.0. Library fine, unrelated."},
+    {"role": "tool", "type": "tool_result", "content": "$ curl -s localhost:8099/health -> {'status':'ok'}. Health endpoint works; not relevant to login."},
+    {"role": "assistant", "type": "reasoning", "content": "Wondered if CORS middleware blocks the request, but the test client bypasses CORS, so this is irrelevant."},
+    {"role": "tool", "type": "tool_result", "content": "$ grep -rn 'HTTPException' app/ -> two raise sites in auth.py, both returning 401. Expected, not informative."},
+    {"role": "tool", "type": "tool_result", "content": "$ python -m mypy app/ -> Success: no issues found in 6 source files. Type check clean, unrelated."},
+    {"role": "tool", "type": "tool_result", "content": "$ pip list | grep -i sqlalchemy -> SQLAlchemy 2.0.34. Version fine, unrelated to the failure."},
+    {"role": "assistant", "type": "reasoning", "content": "Checked whether the password hash in the seed matched; hashing looks fine and is moot since the user is never found."}
+  ]
+}

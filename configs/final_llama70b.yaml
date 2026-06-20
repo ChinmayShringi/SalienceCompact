@@ -1,0 +1,10 @@
+base_url: "http://localhost:8000/v1"
+api_key: "local"
+model: "meta-llama/Llama-3.1-70B-Instruct"
+scorer_batch_size: 8
+scorer_max_tokens: 400
+answer_max_tokens: 200
+summary_max_tokens: 512
+turns_per_chunk: 1
+request_timeout: 300.0
+max_retries: 3

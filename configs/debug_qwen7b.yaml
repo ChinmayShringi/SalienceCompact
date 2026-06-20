@@ -1,0 +1,10 @@
+base_url: "http://localhost:8000/v1"
+api_key: "local"
+model: "Qwen/Qwen2.5-7B-Instruct"
+scorer_batch_size: 6
+scorer_max_tokens: 400
+answer_max_tokens: 200
+summary_max_tokens: 512
+turns_per_chunk: 1
+request_timeout: 120.0
+max_retries: 2
