@@ -179,6 +179,52 @@ This is especially relevant for our target workloads:
 
 In these regimes, the system cannot rely only on keeping everything in the hottest memory tier.
 
+## Bitter Lesson Implications
+
+Richard Sutton's "Bitter Lesson" argues that the largest long-run gains in AI tend to come from general methods that scale with computation, rather than from hand-crafted, domain-specific structure.
+
+That is directly relevant to this project.
+
+For this hackathon, the most important implication is:
+
+- build infrastructure that gets better as model size, context length, and cluster scale increase
+
+That means we should favor:
+
+- general KV tiering mechanisms over benchmark-specific tricks
+- scalable serving primitives over narrowly tuned agent heuristics
+- better data movement, cache reuse, and scheduling over manually designed task logic
+- systems improvements that help many open-weight models, not just one workflow
+
+The lesson is not that architecture and engineering do not matter. The lesson is that they matter most when they enable more effective use of computation.
+
+In our case, that means:
+
+- making longer contexts practical
+- making larger working sets affordable
+- making more concurrent requests manageable
+- making strong open-weight models easier to deploy at useful scale
+
+This perspective also helps constrain scope.
+
+More aligned with the Bitter Lesson:
+
+- hierarchical KV cache management
+- better miss-path recovery
+- better prefill/decode separation
+- generic observability and scheduling improvements
+
+Less aligned with the Bitter Lesson:
+
+- benchmark-specific hacks
+- one-off prompt logic for a single task
+- model-specific tricks that do not generalize
+- complex manual rules that will likely be outgrown by better models and more compute
+
+So the practical takeaway is:
+
+- use the hackathon to build a general serving improvement, not a narrowly tuned demo trick
+
 ## Where vLLM Still Has Headroom
 
 `vLLM` is already a strong baseline, but it does not mean the problem is solved.
