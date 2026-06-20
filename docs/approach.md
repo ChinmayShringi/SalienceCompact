@@ -267,6 +267,29 @@ We are not trying to replace everything `vLLM` already does well. We are trying 
 
 That is the point where a stronger `HBM -> DRAM -> colder-tier` hierarchy, plus better promotion, prefetch, and restore behavior, can materially improve real workloads.
 
+## Three-Way Prefix Comparison
+
+To keep the story honest, we explicitly separate:
+
+- what stock `vLLM` already gets from prefix caching
+- what stronger prompt discipline adds
+- what remains for warm-tier KV work to improve
+
+The cleanest comparison from our current Gemma benchmark is the hardest long-context case: `22000` tokens at concurrency `4`.
+
+| Mode | Prompt structure | TTFT p95 | Latency p95 | Avg tok/s | Prefix hit rate |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `stock` | low-reuse `unique` traffic | `37.71s` | `44.89s` | `11.28` | `0.0%` |
+| `system_prompt_reuse` | stable system prompt, unique user suffix | `1.91s` | `10.01s` | `26.41` | `90.0%` |
+| `aggressive_prefix_reuse` | stable system prompt plus large shared user prefix | `0.18s` | `6.30s` | `33.40` | `99.99%` |
+
+Interpretation:
+
+- stock `vLLM` already delivers a huge win when the prompt prefix is stable and primed
+- `aggressive_prefix_reuse` is additive on top of `system_prompt_reuse`, because it reuses both the system prompt and a large shared user-side prefix
+- this means the core warm-tier claim should not be “we found prefix caching”
+- the real target is the low-reuse or partially reused long-context case, where misses still hurt badly after stock reuse gains are exhausted
+
 ## Implementation Target: vLLM
 
 Given hackathon time limits, we will target `vLLM` as the primary implementation platform.
