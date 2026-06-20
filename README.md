@@ -6,6 +6,8 @@ Working repository for the Inference Time Compute Hackathon at Etched.
 
 - [Detailed approach](docs/approach.md)
 - [Infrastructure roadmap](docs/infrastructure-roadmap.md)
+- [vLLM optimization focus](docs/vllm-optimization-focus.md)
+- [vLLM improvement checklist](docs/vllm-improvement-checklist.md)
 
 ## Participants
 

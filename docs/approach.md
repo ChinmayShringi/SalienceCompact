@@ -383,7 +383,8 @@ A good evaluation set has three roles:
 
 Examples of model classes we can evaluate:
 
-- a `32B`-class model for fast development
+- a practical dense long-context model such as `Gemma 4 31B` as the primary candidate
+- a `70B`-class dense model such as `Qwen2.5-72B-Instruct` as a higher-pressure validation target
 - a strong MoE coding or reasoning model such as `Qwen3-235B-A22B`
 - a larger open model that stresses memory capacity and long-context behavior
 
