@@ -8,6 +8,8 @@ Working repository for the Inference Time Compute Hackathon at Etched.
 - [Infrastructure roadmap](docs/infrastructure-roadmap.md)
 - [vLLM optimization focus](docs/vllm-optimization-focus.md)
 - [vLLM improvement checklist](docs/vllm-improvement-checklist.md)
+- [Benchmark plan for Prime Intellect](docs/benchmark-plan-prime-intellect.md)
+- [GPU access checklist](docs/gpu-access-checklist.md)
 
 ## Participants
 
