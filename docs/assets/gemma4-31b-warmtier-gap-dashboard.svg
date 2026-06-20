@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1080" viewBox="0 0 1500 1080">
+  <rect x="0" y="0" width="1500" height="1080" fill="#f6f1e8" />
+  <rect x="32" y="28" width="1436" height="1024" rx="28" fill="#fffdf9" stroke="#e4d8c6" stroke-width="2" />
+
+  <text x="70" y="86" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="38" font-weight="700" fill="#1f2937">Gemma 4 31B: Stock Baseline, Reuse Wins, and Warm-Tier Target Gap</text>
+  <text x="70" y="120" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="20" font-weight="400" fill="#6b7280">Prime Intellect 1x H100 80GB, stock vLLM, focus case: 22k context, concurrency 4</text>
+
+  <rect x="70" y="155" width="300" height="90" rx="20" fill="#fbf7ef" stroke="#e4d8c6" stroke-width="1.5" />
+  <text x="88" y="188" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" font-weight="600" fill="#6b7280">Model</text>
+  <text x="88" y="222" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="24" font-weight="700" fill="#1f2937">google/gemma-4-31B-it</text>
+
+  <rect x="395" y="155" width="250" height="90" rx="20" fill="#fbf7ef" stroke="#e4d8c6" stroke-width="1.5" />
+  <text x="413" y="188" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" font-weight="600" fill="#6b7280">Server cap</text>
+  <text x="413" y="222" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="24" font-weight="700" fill="#1f2937">max_model_len=24000</text>
+
+  <rect x="670" y="155" width="255" height="90" rx="20" fill="#fbf7ef" stroke="#e4d8c6" stroke-width="1.5" />
+  <text x="688" y="188" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" font-weight="600" fill="#6b7280">Baseline workload</text>
+  <text x="688" y="222" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="24" font-weight="700" fill="#1f2937">low-reuse / unique</text>
+
+  <rect x="950" y="155" width="238" height="90" rx="20" fill="#fbf7ef" stroke="#e4d8c6" stroke-width="1.5" />
+  <text x="968" y="188" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" font-weight="600" fill="#6b7280">Reuse focus</text>
+  <text x="968" y="222" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="24" font-weight="700" fill="#1f2937">primed stable prefix</text>
+
+  <rect x="1213" y="155" width="237" height="90" rx="20" fill="#fbf7ef" stroke="#e4d8c6" stroke-width="1.5" />
+  <text x="1231" y="188" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" font-weight="600" fill="#6b7280">Stretch target</text>
+  <text x="1231" y="222" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="24" font-weight="700" fill="#1f2937">warm-tier miss recovery</text>
+
+  <rect x="70" y="280" width="430" height="600" rx="26" fill="#fff7f3" stroke="#ecc8b4" stroke-width="2" />
+  <text x="95" y="326" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="28" font-weight="700" fill="#8f3f19">1. Stock Baseline</text>
+  <text x="95" y="355" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="19" font-weight="400" fill="#6b7280">What happens when requests are effectively unique and prefix reuse is unavailable.</text>
+
+  <rect x="95" y="385" width="380" height="120" rx="18" fill="#fffdf9" stroke="#ecc8b4" stroke-width="1.5" />
+  <text x="116" y="419" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" font-weight="600" fill="#6b7280">Focus case</text>
+  <text x="116" y="454" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="26" font-weight="700" fill="#1f2937">unique, 22k context, concurrency 4</text>
+  <text x="116" y="486" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" font-weight="500" fill="#8f3f19">Prefix cache hit rate: 0.0%</text>
+
+  <text x="116" y="545" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" font-weight="600" fill="#6b7280">TTFT p95</text>
+  <text x="116" y="594" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="54" font-weight="800" fill="#8f3f19">37.71s</text>
+  <rect x="116" y="612" width="300" height="18" rx="9" fill="#f2dfd4" />
+  <rect x="116" y="612" width="300" height="18" rx="9" fill="#c45c2d" />
+
+  <text x="116" y="690" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" font-weight="600" fill="#6b7280">Latency p95</text>
+  <text x="116" y="736" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="50" font-weight="800" fill="#8f3f19">44.89s</text>
+  <rect x="116" y="752" width="300" height="18" rx="9" fill="#f2dfd4" />
+  <rect x="116" y="752" width="300" height="18" rx="9" fill="#c45c2d" />
+
+  <text x="116" y="825" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" font-weight="600" fill="#6b7280">Avg throughput</text>
+  <text x="116" y="866" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="42" font-weight="800" fill="#8f3f19">11.28 tok/s</text>
+  <text x="95" y="930" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="20" font-weight="500" fill="#374151">This is the hard regime: long context, concurrency pressure, little or no reusable prefix.</text>
+
+  <rect x="535" y="280" width="430" height="600" rx="26" fill="#f3fbf8" stroke="#b8ddd7" stroke-width="2" />
+  <text x="560" y="326" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="28" font-weight="700" fill="#206a6e">2. Stock vLLM With Reuse-Heavy Traffic</text>
+  <text x="560" y="355" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="19" font-weight="400" fill="#6b7280">What stock vLLM already gets for free when the prompt prefix is stable and primed.</text>
+
+  <rect x="560" y="385" width="380" height="190" rx="18" fill="#fffdf9" stroke="#b8ddd7" stroke-width="1.5" />
+  <text x="581" y="419" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" font-weight="600" fill="#6b7280">system_prompt_reuse</text>
+  <text x="581" y="455" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="24" font-weight="700" fill="#1f2937">TTFT 1.91s   |   Latency 10.01s</text>
+  <text x="581" y="486" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="20" font-weight="600" fill="#206a6e">Prefix hit rate: 90.0%   |   26.41 tok/s</text>
+  <rect x="581" y="504" width="320" height="14" rx="7" fill="#dbeeea" />
+  <rect x="581" y="504" width="288" height="14" rx="7" fill="#2c7a7b" />
+  <text x="581" y="548" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="16" font-weight="500" fill="#4b5563">TTFT drops by 35.8s versus the low-reuse baseline.</text>
+
+  <rect x="560" y="598" width="380" height="190" rx="18" fill="#fffdf9" stroke="#b8ddd7" stroke-width="1.5" />
+  <text x="581" y="632" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" font-weight="600" fill="#6b7280">aggressive_prefix_reuse</text>
+  <text x="581" y="668" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="24" font-weight="700" fill="#1f2937">TTFT 0.18s   |   Latency 6.30s</text>
+  <text x="581" y="699" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="20" font-weight="600" fill="#206a6e">Prefix hit rate: 99.99%   |   33.40 tok/s</text>
+  <rect x="581" y="717" width="320" height="14" rx="7" fill="#dbeeea" />
+  <rect x="581" y="717" width="319" height="14" rx="7" fill="#2c7a7b" />
+  <text x="581" y="761" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="16" font-weight="500" fill="#4b5563">Best case for stock reuse: most prompt work is already served from cache.</text>
+
+  <text x="560" y="845" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="20" font-weight="500" fill="#374151">Conclusion: prompt reuse is powerful, but only when the workload truly exposes a stable token-identical prefix.</text>
+
+  <rect x="1000" y="280" width="430" height="600" rx="26" fill="#fff9ee" stroke="#e6d8aa" stroke-width="2" />
+  <text x="1025" y="326" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="28" font-weight="700" fill="#8a6b09">3. Warm-Tier Target Gap</text>
+  <text x="1025" y="355" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="19" font-weight="400" fill="#6b7280">This is the residual opportunity after we stop taking credit for stock prefix wins.</text>
+
+  <rect x="1025" y="385" width="380" height="170" rx="18" fill="#fffdf9" stroke="#e6d8aa" stroke-width="1.5" />
+  <text x="1046" y="419" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" font-weight="600" fill="#6b7280">Gap vs system_prompt_reuse</text>
+  <text x="1046" y="457" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1f2937">TTFT gap: 35.80s</text>
+  <text x="1046" y="490" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1f2937">Latency gap: 34.88s</text>
+  <text x="1046" y="523" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1f2937">Throughput gap: +15.13 tok/s</text>
+
+  <rect x="1025" y="578" width="380" height="170" rx="18" fill="#fffdf9" stroke="#e6d8aa" stroke-width="1.5" />
+  <text x="1046" y="612" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" font-weight="600" fill="#6b7280">Gap vs aggressive_prefix_reuse</text>
+  <text x="1046" y="650" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1f2937">TTFT gap: 37.53s</text>
+  <text x="1046" y="683" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1f2937">Latency gap: 38.59s</text>
+  <text x="1046" y="716" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1f2937">Throughput gap: +22.12 tok/s</text>
+
+  <rect x="1025" y="772" width="380" height="108" rx="18" fill="#fff3d6" stroke="#e6d8aa" stroke-width="1.5" />
+  <text x="1046" y="808" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="20" font-weight="700" fill="#8a6b09">What warm-tier work should target</text>
+  <text x="1046" y="840" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" font-weight="500" fill="#374151">Reduce low-reuse long-context TTFT and latency when reusable prefix tokens are absent, partial, or already evicted from HBM.</text>
+
+  <rect x="70" y="910" width="1360" height="110" rx="24" fill="#f8f3e8" stroke="#e4d8c6" stroke-width="1.5" />
+  <text x="95" y="950" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1f2937">Takeaway</text>
+  <text x="95" y="986" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="20" font-weight="500" fill="#374151">Stock vLLM already delivers huge wins on reuse-heavy prompts. The hackathon opportunity is not to rediscover those wins, but to close the remaining long-context gap on low-reuse or partially reused traffic by making KV misses much less catastrophic.</text>
+</svg>

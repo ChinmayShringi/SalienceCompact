@@ -1,0 +1,41 @@
+[
+  {
+    "baseline_latency_ms": 2897.6,
+    "baseline_recomputes": 360,
+    "latency_reduction_pct": 3.91,
+    "mode": "unique",
+    "trace_blocks": 536,
+    "warm_tier_bytes_restored": 3145728,
+    "warm_tier_dram_evictions": 0,
+    "warm_tier_dram_hits": 12,
+    "warm_tier_gpu_evictions": 260,
+    "warm_tier_latency_ms": 2784.4,
+    "warm_tier_recomputes": 344
+  },
+  {
+    "baseline_latency_ms": 3435.2,
+    "baseline_recomputes": 424,
+    "latency_reduction_pct": 16.48,
+    "mode": "system_prompt_reuse",
+    "trace_blocks": 856,
+    "warm_tier_bytes_restored": 15728640,
+    "warm_tier_dram_evictions": 0,
+    "warm_tier_dram_hits": 60,
+    "warm_tier_gpu_evictions": 308,
+    "warm_tier_latency_ms": 2869.2,
+    "warm_tier_recomputes": 344
+  },
+  {
+    "baseline_latency_ms": 3435.2,
+    "baseline_recomputes": 424,
+    "latency_reduction_pct": 16.35,
+    "mode": "aggressive_prefix_reuse",
+    "trace_blocks": 856,
+    "warm_tier_bytes_restored": 16777216,
+    "warm_tier_dram_evictions": 0,
+    "warm_tier_dram_hits": 64,
+    "warm_tier_gpu_evictions": 312,
+    "warm_tier_latency_ms": 2873.6,
+    "warm_tier_recomputes": 344
+  }
+]

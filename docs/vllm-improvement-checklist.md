@@ -46,11 +46,11 @@ Primary objective:
 
 ### Prefix And System-Prompt Reuse
 
-- [ ] Keep system prompts token-identical across requests
-- [ ] Reuse large shared prefixes whenever possible
+- [x] Keep system prompts token-identical across requests
+- [x] Reuse large shared prefixes whenever possible
 - [ ] Bias offload and retention toward reusable prefix tokens
 - [ ] Try selective offload for shared prefixes if useful
-- [ ] Measure the effect on `TTFT` and cache hit rate
+- [x] Measure the effect on `TTFT` and cache hit rate
 
 ## Phase 5: Scheduler Improvement
 

@@ -1,0 +1,4 @@
+mode,trace_blocks,baseline_latency_ms,warm_tier_latency_ms,latency_reduction_pct,baseline_recomputes,warm_tier_recomputes,warm_tier_dram_hits,warm_tier_gpu_evictions,warm_tier_dram_evictions,warm_tier_bytes_restored
+unique,536,2897.6,2784.4,3.91,360,344,12,260,0,3145728
+system_prompt_reuse,856,3435.2,2869.2,16.48,424,344,60,308,0,15728640
+aggressive_prefix_reuse,856,3435.2,2873.6,16.35,424,344,64,312,0,16777216

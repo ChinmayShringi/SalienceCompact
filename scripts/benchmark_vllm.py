@@ -2,7 +2,7 @@
 """Benchmark stock and modified vLLM servers via the OpenAI-compatible API.
 
 This harness is intentionally simple:
-- generates long-context workloads with shared-prefix, unique, or mixed traffic
+- generates long-context workloads with unique, shared-prefix, mixed, and reuse-heavy traffic
 - measures TTFT, total latency, throughput, and output tokens
 - optionally snapshots the Prometheus /metrics endpoint before and after each run
 - writes per-request JSONL plus aggregate CSV/JSON summaries
@@ -69,6 +69,18 @@ class AggregateResult:
     ttft_p99_s: float | None
     tokens_per_s_avg: float | None
     output_tokens_avg: float | None
+    prefix_cache_queries: float | None
+    prefix_cache_hits: float | None
+    prefix_cache_hit_rate: float | None
+    prompt_tokens_cached: float | None
+    prompt_tokens_cache_hit: float | None
+    prompt_tokens_external_kv: float | None
+    prefill_kv_computed_tokens: float | None
+    local_cache_token_ratio: float | None
+    external_prefix_cache_queries: float | None
+    external_prefix_cache_hits: float | None
+    external_prefix_cache_hit_rate: float | None
+    external_prefix_cache_miss_rate: float | None
     metrics_diff: dict[str, float]
 
 
@@ -101,7 +113,7 @@ def read_text_corpus() -> str:
     )
 
 
-def build_exact_token_text(tokenizer: Any, target_tokens: int, seed_text: str) -> str:
+def build_exact_token_ids(tokenizer: Any, target_tokens: int, seed_text: str) -> list[int]:
     pieces: list[str] = []
     current_tokens = 0
     block = (seed_text.strip() + " ") * 16
@@ -112,8 +124,14 @@ def build_exact_token_text(tokenizer: Any, target_tokens: int, seed_text: str) -
         if current_tokens > target_tokens * 2:
             break
     tokens = tokenizer.encode("".join(pieces), add_special_tokens=False)
-    tokens = tokens[:target_tokens]
-    return tokenizer.decode(tokens, skip_special_tokens=True)
+    return tokens[:target_tokens]
+
+
+def build_exact_token_text(tokenizer: Any, target_tokens: int, seed_text: str) -> str:
+    return tokenizer.decode(
+        build_exact_token_ids(tokenizer, target_tokens, seed_text),
+        skip_special_tokens=True,
+    )
 
 
 def build_messages(
@@ -121,9 +139,101 @@ def build_messages(
     target_context_tokens: int,
     traffic_mode: str,
     request_index: int,
+    prefix_set_size: int,
 ) -> list[dict[str, str]]:
     random.seed(request_index)
     seed = read_text_corpus()
+    if traffic_mode == "system_prompt_reuse":
+        system_tokens = max(512, int(target_context_tokens * 0.9))
+        user_tokens = max(64, target_context_tokens - system_tokens)
+        system_seed = (
+            "You are a helpful coding and systems assistant operating in a long-running "
+            "agent environment. Reuse stable instructions about tool use, coding style, "
+            "KV cache management, long-context inference, scheduling, and memory hierarchy. "
+            "This system prompt is intentionally token-identical across requests so that "
+            "prefix caching can be measured cleanly. "
+            + seed
+        )
+        user_seed = (
+            f"Request {request_index}: analyze how an inference system should respond to "
+            f"workload bucket {target_context_tokens}. Focus on the request-specific suffix, "
+            "not the shared setup. "
+            + seed
+        )
+        system_text = build_exact_token_text(tokenizer, system_tokens, system_seed)
+        user_text = build_exact_token_text(tokenizer, user_tokens, user_seed)
+        return [
+            {"role": "system", "content": system_text},
+            {"role": "user", "content": user_text},
+        ]
+    if traffic_mode == "aggressive_prefix_reuse":
+        system_tokens = max(512, int(target_context_tokens * 0.8))
+        user_tokens = max(64, target_context_tokens - system_tokens)
+        shared_user_tokens = max(64, int(user_tokens * 0.85))
+        unique_user_tokens = max(16, user_tokens - shared_user_tokens)
+        system_seed = (
+            "You are a helpful coding and systems assistant operating in a long-running "
+            "agent environment. Reuse stable instructions about tool use, coding style, "
+            "KV cache management, long-context inference, scheduling, and memory hierarchy. "
+            "This benchmark is intentionally structured to maximize reusable prefix tokens. "
+            + seed
+        )
+        shared_user_seed = (
+            "Shared retrieval header: summarize the serving stack, request lifecycle, "
+            "reusable tool schemas, and cache hierarchy assumptions before answering. "
+            "This shared user prefix is intentionally stable across requests to maximize "
+            "prefix-cache hits in stock vLLM. "
+            + seed
+        )
+        unique_user_seed = (
+            f"Request {request_index}: provide the small task-specific suffix for "
+            f"context bucket {target_context_tokens}. Emphasize only the unique tail. "
+            + seed
+        )
+        system_ids = build_exact_token_ids(tokenizer, system_tokens, system_seed)
+        shared_user_ids = build_exact_token_ids(tokenizer, shared_user_tokens, shared_user_seed)
+        unique_user_ids = build_exact_token_ids(tokenizer, unique_user_tokens, unique_user_seed)
+        user_ids = (shared_user_ids + unique_user_ids)[:user_tokens]
+        return [
+            {"role": "system", "content": tokenizer.decode(system_ids, skip_special_tokens=True)},
+            {"role": "user", "content": tokenizer.decode(user_ids, skip_special_tokens=True)},
+        ]
+    if traffic_mode == "rotating_prefix_reuse":
+        system_tokens = max(512, int(target_context_tokens * 0.72))
+        user_tokens = max(128, target_context_tokens - system_tokens)
+        shared_user_tokens = max(96, int(user_tokens * 0.78))
+        unique_user_tokens = max(32, user_tokens - shared_user_tokens)
+        prefix_bucket = request_index % max(1, prefix_set_size)
+        system_seed = (
+            "You are a helpful coding and systems assistant operating in a long-running "
+            "agent environment. Reuse stable instructions about tool use, coding style, "
+            "KV cache management, long-context inference, scheduling, and memory hierarchy. "
+            "This benchmark is intentionally structured to preserve a stable system prompt "
+            "while rotating among multiple large shared user prefixes. "
+            + seed
+        )
+        shared_user_seed = (
+            f"Shared retrieval header bucket {prefix_bucket}: summarize the serving stack, "
+            "agent workflow, cache hierarchy assumptions, tool schemas, and long-context "
+            "constraints before answering. This prefix bucket is intentionally identical "
+            "for requests assigned to the same bucket, but different across buckets so that "
+            "the GPU-resident KV working set can churn under reuse-heavy traffic. "
+            + seed
+        )
+        unique_user_seed = (
+            f"Request {request_index}: provide the small task-specific suffix for "
+            f"context bucket {target_context_tokens} under rotating-prefix bucket "
+            f"{prefix_bucket}. Emphasize only the unique tail. "
+            + seed
+        )
+        system_ids = build_exact_token_ids(tokenizer, system_tokens, system_seed)
+        shared_user_ids = build_exact_token_ids(tokenizer, shared_user_tokens, shared_user_seed)
+        unique_user_ids = build_exact_token_ids(tokenizer, unique_user_tokens, unique_user_seed)
+        user_ids = (shared_user_ids + unique_user_ids)[:user_tokens]
+        return [
+            {"role": "system", "content": tokenizer.decode(system_ids, skip_special_tokens=True)},
+            {"role": "user", "content": tokenizer.decode(user_ids, skip_special_tokens=True)},
+        ]
     shared_ratio = 0.75 if traffic_mode == "shared_prefix" else 0.2
     if traffic_mode == "unique":
         shared_ratio = 0.05
@@ -150,6 +260,32 @@ def build_messages(
         {"role": "system", "content": system_text},
         {"role": "user", "content": user_text},
     ]
+
+
+def metric_total(metrics_diff: dict[str, float], prefix: str) -> float | None:
+    matches = [value for key, value in metrics_diff.items() if key.startswith(prefix)]
+    if not matches:
+        return None
+    return float(sum(matches))
+
+
+def metric_total_with_substring(
+    metrics_diff: dict[str, float],
+    prefix: str,
+    substring: str,
+) -> float | None:
+    matches = [
+        value
+        for key, value in metrics_diff.items()
+        if key.startswith(prefix) and substring in key
+    ]
+    if not matches:
+        return None
+    return float(sum(matches))
+
+
+def should_prime_prefix_cache(traffic_mode: str, primed_modes: set[str]) -> bool:
+    return traffic_mode in primed_modes
 
 
 def scrape_metrics(metrics_url: str | None) -> tuple[str | None, dict[str, float]]:
@@ -193,6 +329,7 @@ def run_streaming_request(
     config_name: str,
     traffic_mode: str,
     target_context_tokens: int,
+    extra_body: dict[str, Any] | None,
 ) -> RequestResult:
     start = time.perf_counter()
     ttft_s: float | None = None
@@ -210,6 +347,8 @@ def run_streaming_request(
         "stream": True,
         "stream_options": {"include_usage": True},
     }
+    if extra_body:
+        payload.update(extra_body)
 
     try:
         with requests.post(
@@ -284,6 +423,44 @@ def aggregate(
         if item.latency_s > 0 and item.output_tokens > 0
     ]
     output_tokens = [item.output_tokens for item in successes]
+    prefix_cache_queries = metric_total(metrics_diff, "vllm:prefix_cache_queries_total")
+    prefix_cache_hits = metric_total(metrics_diff, "vllm:prefix_cache_hits_total")
+    prompt_tokens_cached = metric_total(metrics_diff, "vllm:prompt_tokens_cached_total")
+    prompt_tokens_cache_hit = metric_total_with_substring(
+        metrics_diff,
+        "vllm:prompt_tokens_by_source_total",
+        'source="local_cache_hit"',
+    )
+    prompt_tokens_external_kv = metric_total_with_substring(
+        metrics_diff,
+        "vllm:prompt_tokens_by_source_total",
+        'source="external_kv_transfer"',
+    )
+    external_prefix_cache_queries = metric_total(
+        metrics_diff,
+        "vllm:external_prefix_cache_queries_total",
+    )
+    external_prefix_cache_hits = metric_total(
+        metrics_diff,
+        "vllm:external_prefix_cache_hits_total",
+    )
+    prefill_kv_computed_tokens = metric_total(
+        metrics_diff,
+        "vllm:request_prefill_kv_computed_tokens_sum",
+    )
+    prefix_cache_hit_rate = None
+    if prefix_cache_queries and prefix_cache_queries > 0:
+        prefix_cache_hit_rate = (prefix_cache_hits or 0.0) / prefix_cache_queries
+    local_cache_token_ratio = None
+    if prefill_kv_computed_tokens and prefill_kv_computed_tokens > 0:
+        local_cache_token_ratio = (prompt_tokens_cache_hit or 0.0) / prefill_kv_computed_tokens
+    external_prefix_cache_hit_rate = None
+    external_prefix_cache_miss_rate = None
+    if external_prefix_cache_queries and external_prefix_cache_queries > 0:
+        external_prefix_cache_hit_rate = (
+            (external_prefix_cache_hits or 0.0) / external_prefix_cache_queries
+        )
+        external_prefix_cache_miss_rate = 1.0 - external_prefix_cache_hit_rate
 
     return AggregateResult(
         config_name=config_name,
@@ -301,6 +478,18 @@ def aggregate(
         ttft_p99_s=percentile(ttfts, 0.99),
         tokens_per_s_avg=(statistics.fmean(tokens_per_s) if tokens_per_s else None),
         output_tokens_avg=(statistics.fmean(output_tokens) if output_tokens else None),
+        prefix_cache_queries=prefix_cache_queries,
+        prefix_cache_hits=prefix_cache_hits,
+        prefix_cache_hit_rate=prefix_cache_hit_rate,
+        prompt_tokens_cached=prompt_tokens_cached,
+        prompt_tokens_cache_hit=prompt_tokens_cache_hit,
+        prompt_tokens_external_kv=prompt_tokens_external_kv,
+        prefill_kv_computed_tokens=prefill_kv_computed_tokens,
+        local_cache_token_ratio=local_cache_token_ratio,
+        external_prefix_cache_queries=external_prefix_cache_queries,
+        external_prefix_cache_hits=external_prefix_cache_hits,
+        external_prefix_cache_hit_rate=external_prefix_cache_hit_rate,
+        external_prefix_cache_miss_rate=external_prefix_cache_miss_rate,
         metrics_diff=metrics_diff,
     )
 
@@ -323,6 +512,47 @@ def write_csv(path: pathlib.Path, rows: list[dict[str, Any]]) -> None:
         writer.writerows(rows)
 
 
+def prime_prefix_cache(
+    *,
+    api_base: str,
+    api_key: str | None,
+    model: str,
+    tokenizer: Any,
+    traffic_mode: str,
+    target_context_tokens: int,
+    max_output_tokens: int,
+    temperature: float,
+    config_name: str,
+    prefix_set_size: int,
+    extra_body: dict[str, Any] | None,
+) -> None:
+    warmup_messages = build_messages(
+        tokenizer,
+        target_context_tokens,
+        traffic_mode,
+        -1,
+        prefix_set_size,
+    )
+    warmup_result = run_streaming_request(
+        api_base=api_base,
+        api_key=api_key,
+        model=model,
+        tokenizer=tokenizer,
+        messages=warmup_messages,
+        max_tokens=min(16, max_output_tokens),
+        temperature=temperature,
+        request_index=-1,
+        config_name=config_name,
+        traffic_mode=traffic_mode,
+        target_context_tokens=target_context_tokens,
+        extra_body=extra_body,
+    )
+    if not warmup_result.success:
+        raise RuntimeError(
+            f"prefix-cache warmup failed for traffic mode {traffic_mode}: {warmup_result.error}"
+        )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--api-base", required=True, help="Base URL for the vLLM OpenAI API.")
@@ -339,6 +569,21 @@ def main() -> int:
     parser.add_argument("--output-dir", default="benchmark-results")
     parser.add_argument("--config-name", default="stock")
     parser.add_argument("--seed", type=int, default=1234)
+    parser.add_argument(
+        "--prefix-set-size",
+        type=int,
+        default=6,
+        help="Number of distinct large shared prefixes to rotate through for rotating_prefix_reuse traffic.",
+    )
+    parser.add_argument(
+        "--extra-body-json",
+        help="Optional JSON object merged into each OpenAI request body.",
+    )
+    parser.add_argument(
+        "--prime-reuse-modes",
+        default="system_prompt_reuse,aggressive_prefix_reuse,rotating_prefix_reuse",
+        help="Comma-separated traffic modes that should receive one untimed warmup request before measurement.",
+    )
     args = parser.parse_args()
 
     random.seed(args.seed)
@@ -348,6 +593,8 @@ def main() -> int:
     contexts = parse_csv_ints(args.contexts)
     concurrencies = parse_csv_ints(args.concurrencies)
     traffic_modes = [item.strip() for item in args.traffic_modes.split(",") if item.strip()]
+    primed_modes = {item.strip() for item in args.prime_reuse_modes.split(",") if item.strip()}
+    extra_body = json.loads(args.extra_body_json) if args.extra_body_json else None
 
     out_dir = pathlib.Path(args.output_dir) / args.config_name
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -357,6 +604,20 @@ def main() -> int:
     for traffic_mode in traffic_modes:
         for target_context_tokens in contexts:
             for concurrency in concurrencies:
+                if should_prime_prefix_cache(traffic_mode, primed_modes):
+                    prime_prefix_cache(
+                        api_base=args.api_base,
+                        api_key=args.api_key,
+                        model=args.model,
+                        tokenizer=tokenizer,
+                        traffic_mode=traffic_mode,
+                        target_context_tokens=target_context_tokens,
+                        max_output_tokens=args.max_output_tokens,
+                        temperature=args.temperature,
+                        config_name=args.config_name,
+                        prefix_set_size=args.prefix_set_size,
+                        extra_body=extra_body,
+                    )
                 before_raw, before_metrics = scrape_metrics(args.metrics_url)
                 if before_raw is not None:
                     (out_dir / f"{traffic_mode}-{target_context_tokens}-{concurrency}-before.prom").write_text(
@@ -376,6 +637,7 @@ def main() -> int:
                             target_context_tokens,
                             effective_mode,
                             request_index,
+                            args.prefix_set_size,
                         )
                         futures.append(
                             pool.submit(
@@ -391,6 +653,7 @@ def main() -> int:
                                 config_name=args.config_name,
                                 traffic_mode=traffic_mode,
                                 target_context_tokens=target_context_tokens,
+                                extra_body=extra_body,
                             )
                         )
                     for future in concurrent.futures.as_completed(futures):
@@ -433,6 +696,10 @@ def main() -> int:
                             "latency_p95_s": aggregate_result.latency_p95_s,
                             "ttft_p95_s": aggregate_result.ttft_p95_s,
                             "tokens_per_s_avg": aggregate_result.tokens_per_s_avg,
+                            "prefix_cache_hit_rate": aggregate_result.prefix_cache_hit_rate,
+                            "local_cache_token_ratio": aggregate_result.local_cache_token_ratio,
+                            "external_prefix_cache_hit_rate": aggregate_result.external_prefix_cache_hit_rate,
+                            "external_prefix_cache_miss_rate": aggregate_result.external_prefix_cache_miss_rate,
                         },
                         sort_keys=True,
                     )
@@ -448,4 +715,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
